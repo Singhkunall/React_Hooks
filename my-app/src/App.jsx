@@ -1,7 +1,8 @@
-import React, { Component, Suspense, lazy, useMemo, useState } from 'react';
+import React, { Component, Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import MarkdownViewer from './components/MarkdownViewer';
 import './App.css';
 
-// Ordered list of hooks matching the recommended learning path in README.md
+// Ordered list of hooks matching the recommended learning path
 const HOOK_ORDER = [
   { name: 'useState', level: 'Beginner', summary: 'Store and update values' },
   { name: 'useEffect', level: 'Beginner', summary: 'Run side effects & fetch data' },
@@ -23,10 +24,38 @@ const EXAMPLES = [
   { id: 'example3-advanced', label: '3. Advanced' },
 ];
 
-// Dynamically discover every example App.jsx in ../hooks/
+const STORAGE_KEY = 'react-hooks-learned-v1';
+
+// Load all runnable example components lazily
 const exampleModules = import.meta.glob('../../hooks/*/example*/App.jsx');
 
-// Simple ErrorBoundary so one example error doesn't break the playground
+// Load raw source code of every example so users can read line-by-line comments in the app
+const exampleSources = import.meta.glob('../../hooks/*/example*/App.jsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+// Load all hook READMEs, hook cheatsheets, and root docs
+const hookReadmes = import.meta.glob('../../hooks/*/README.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const hookCheatsheets = import.meta.glob('../../hooks/*/cheatsheet.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const rootDocs = import.meta.glob('../../{README,CHEATSHEET}.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+// ErrorBoundary so a runtime error in one example never crashes the app
 class ExampleErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -57,112 +86,340 @@ class ExampleErrorBoundary extends Component {
 }
 
 export default function App() {
-  const [selectedHook, setSelectedHook] = useState('useState');
+  // activePage can be 'overview', 'cheatsheet', or a hook name like 'useState'
+  const [activePage, setActivePage] = useState('useState');
+  // activeTab for hook pages: 'guide' | 'cheatsheet' | 'playground'
+  const [activeTab, setActiveTab] = useState('guide');
   const [selectedExample, setSelectedExample] = useState('example1-basics');
+  const [showSource, setShowSource] = useState(false);
   const [remountKey, setRemountKey] = useState(0);
 
-  const activeHookMeta = HOOK_ORDER.find((h) => h.name === selectedHook);
-  const modulePath = `../../hooks/${selectedHook}/${selectedExample}/App.jsx`;
-  const displayPath = `hooks/${selectedHook}/${selectedExample}/App.jsx`;
+  const [learnedHooks, setLearnedHooks] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
-  // Lazily load the selected example component
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(learnedHooks));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [learnedHooks]);
+
+  const isHookPage = HOOK_ORDER.some((h) => h.name === activePage);
+  const hookIndex = HOOK_ORDER.findIndex((h) => h.name === activePage);
+  const activeHookMeta = hookIndex >= 0 ? HOOK_ORDER[hookIndex] : null;
+  const prevHook = hookIndex > 0 ? HOOK_ORDER[hookIndex - 1].name : null;
+  const nextHook = hookIndex >= 0 && hookIndex < HOOK_ORDER.length - 1 ? HOOK_ORDER[hookIndex + 1].name : null;
+
+  const modulePath = `../../hooks/${activePage}/${selectedExample}/App.jsx`;
+  const displayPath = `hooks/${activePage}/${selectedExample}/App.jsx`;
+  const rawSource = exampleSources[modulePath] || '';
+
   const LazyExample = useMemo(() => {
+    if (!isHookPage) return null;
     const loader = exampleModules[modulePath];
     if (!loader) return null;
     return lazy(loader);
-  }, [modulePath]);
+  }, [isHookPage, modulePath]);
 
-  const handleSelectHook = (hookName) => {
-    setSelectedHook(hookName);
-    setRemountKey((k) => k + 1);
+  const toggleLearned = (hookName) => {
+    setLearnedHooks((prev) =>
+      prev.includes(hookName) ? prev.filter((h) => h !== hookName) : [...prev, hookName]
+    );
   };
 
-  const handleSelectExample = (exampleId) => {
-    setSelectedExample(exampleId);
+  const selectHook = (hookName, tab = activeTab) => {
+    setActivePage(hookName);
+    setActiveTab(tab);
     setRemountKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Handle internal .md links inside MarkdownViewer
+  const handleMarkdownNavigate = (href) => {
+    if (href.includes('CHEATSHEET.md')) {
+      setActivePage('cheatsheet');
+      return;
+    }
+    if (href.endsWith('cheatsheet.md') && isHookPage) {
+      setActiveTab('cheatsheet');
+      return;
+    }
+    const matchedHook = HOOK_ORDER.find((h) => href.includes(`/${h.name}/`) || href.includes(`${h.name}/README.md`));
+    if (matchedHook) {
+      selectHook(matchedHook.name, 'guide');
+      return;
+    }
+    if (href.endsWith('README.md')) {
+      setActivePage('overview');
+    }
+  };
+
+  const progressPct = Math.round((learnedHooks.length / HOOK_ORDER.length) * 100);
 
   return (
-    <div className="playground">
+    <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-icon">⚛️</span>
           <div>
             <h1>React Hooks</h1>
-            <p>Interactive Playground</p>
+            <p>Learn &amp; Practice</p>
           </div>
         </div>
 
+        <div className="progress-card">
+          <div className="progress-row">
+            <span>Progress</span>
+            <strong>
+              {learnedHooks.length} / {HOOK_ORDER.length}
+            </strong>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+        </div>
+
+        <div className="nav-section">
+          <button
+            type="button"
+            className={`nav-pill ${activePage === 'overview' ? 'active' : ''}`}
+            onClick={() => setActivePage('overview')}
+          >
+            <span>🏠</span>
+            <span>Home &amp; Roadmap</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-pill ${activePage === 'cheatsheet' ? 'active' : ''}`}
+            onClick={() => setActivePage('cheatsheet')}
+          >
+            <span>⚡</span>
+            <span>Master Cheatsheet</span>
+          </button>
+        </div>
+
+        <div className="sidebar-label">HOOKS IN ORDER</div>
         <nav className="hook-list" aria-label="React Hooks">
-          {HOOK_ORDER.map((hook, index) => (
-            <button
-              key={hook.name}
-              type="button"
-              className={`hook-item ${selectedHook === hook.name ? 'active' : ''}`}
-              onClick={() => handleSelectHook(hook.name)}
-            >
-              <span className="hook-num">{index + 1}</span>
-              <span className="hook-info">
-                <strong>{hook.name}</strong>
-                <small>{hook.summary}</small>
-              </span>
-            </button>
-          ))}
+          {HOOK_ORDER.map((hook, index) => {
+            const isLearned = learnedHooks.includes(hook.name);
+            const isActive = activePage === hook.name;
+            return (
+              <div
+                key={hook.name}
+                className={`hook-row ${isActive ? 'active' : ''}`}
+              >
+                <button
+                  type="button"
+                  className="hook-select-btn"
+                  onClick={() => selectHook(hook.name)}
+                >
+                  <span className="hook-num">{index + 1}</span>
+                  <span className="hook-info">
+                    <strong>{hook.name}</strong>
+                    <small>{hook.summary}</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`check-btn ${isLearned ? 'checked' : ''}`}
+                  onClick={() => toggleLearned(hook.name)}
+                  title={isLearned ? 'Mark as not learned' : 'Mark as learned'}
+                  aria-label={`Toggle ${hook.name} learned`}
+                >
+                  {isLearned ? '✓' : ''}
+                </button>
+              </div>
+            );
+          })}
         </nav>
       </aside>
 
       <main className="stage">
-        <header className="stage-header">
-          <div>
-            <div className="title-row">
-              <h2>{selectedHook}</h2>
-              {activeHookMeta && (
-                <span className="badge">{activeHookMeta.level}</span>
-              )}
-            </div>
-            <code className="file-path">{displayPath}</code>
+        {activePage === 'overview' && (
+          <div className="doc-card">
+            <MarkdownViewer
+              content={rootDocs['../../README.md'] || '# React Hooks'}
+              onNavigate={handleMarkdownNavigate}
+            />
           </div>
+        )}
 
-          <div className="controls">
-            <div className="tabs" role="tablist" aria-label="Example level">
-              {EXAMPLES.map((ex) => (
-                <button
-                  key={ex.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedExample === ex.id}
-                  className={`tab ${selectedExample === ex.id ? 'active' : ''}`}
-                  onClick={() => handleSelectExample(ex.id)}
-                >
-                  {ex.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="reset-btn"
-              onClick={() => setRemountKey((k) => k + 1)}
-              title="Remount component to re-run initial effects"
-            >
-              ↻ Remount
-            </button>
+        {activePage === 'cheatsheet' && (
+          <div className="doc-card">
+            <MarkdownViewer
+              content={rootDocs['../../CHEATSHEET.md'] || '# Master Cheatsheet'}
+              onNavigate={handleMarkdownNavigate}
+            />
           </div>
-        </header>
+        )}
 
-        <section className="preview-card">
-          <ExampleErrorBoundary resetKey={`${modulePath}-${remountKey}`}>
-            <Suspense fallback={<div className="loading">Loading example...</div>}>
-              {LazyExample ? (
-                <LazyExample key={`${modulePath}-${remountKey}`} />
-              ) : (
-                <div className="error-box">
-                  Could not find <code>{displayPath}</code>
+        {isHookPage && activeHookMeta && (
+          <>
+            <header className="stage-header">
+              <div className="header-left">
+                <div className="title-row">
+                  <h2>{activePage}</h2>
+                  <span className="badge">{activeHookMeta.level}</span>
                 </div>
-              )}
-            </Suspense>
-          </ExampleErrorBoundary>
-        </section>
+                <p className="hook-subtitle">{activeHookMeta.summary}</p>
+              </div>
+
+              <div className="header-actions">
+                <div className="main-tabs" role="tablist" aria-label="Hook view">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'guide'}
+                    className={`main-tab ${activeTab === 'guide' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('guide')}
+                  >
+                    📖 Guide
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'cheatsheet'}
+                    className={`main-tab ${activeTab === 'cheatsheet' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('cheatsheet')}
+                  >
+                    📄 Cheatsheet
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'playground'}
+                    className={`main-tab ${activeTab === 'playground' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('playground')}
+                  >
+                    🎮 Live Playground
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={`learned-btn ${learnedHooks.includes(activePage) ? 'learned' : ''}`}
+                  onClick={() => toggleLearned(activePage)}
+                >
+                  {learnedHooks.includes(activePage) ? '✓ Learned' : 'Mark Learned'}
+                </button>
+              </div>
+            </header>
+
+            {activeTab === 'guide' && (
+              <div className="doc-card">
+                <MarkdownViewer
+                  content={hookReadmes[`../../hooks/${activePage}/README.md`] || ''}
+                  onNavigate={handleMarkdownNavigate}
+                />
+                <div className="footer-nav">
+                  {prevHook ? (
+                    <button type="button" className="nav-btn" onClick={() => selectHook(prevHook, 'guide')}>
+                      ⬅️ {prevHook}
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <button type="button" className="nav-btn primary" onClick={() => setActiveTab('playground')}>
+                    🎮 Try {activePage} in Live Playground
+                  </button>
+                  {nextHook ? (
+                    <button type="button" className="nav-btn" onClick={() => selectHook(nextHook, 'guide')}>
+                      {nextHook} ➡️
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'cheatsheet' && (
+              <div className="doc-card">
+                <MarkdownViewer
+                  content={hookCheatsheets[`../../hooks/${activePage}/cheatsheet.md`] || ''}
+                  onNavigate={handleMarkdownNavigate}
+                />
+              </div>
+            )}
+
+            {activeTab === 'playground' && (
+              <div className="playground-wrap">
+                <div className="playground-bar">
+                  <div className="controls">
+                    <div className="tabs" role="tablist" aria-label="Example level">
+                      {EXAMPLES.map((ex) => (
+                        <button
+                          key={ex.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={selectedExample === ex.id}
+                          className={`tab ${selectedExample === ex.id ? 'active' : ''}`}
+                          onClick={() => {
+                            setSelectedExample(ex.id);
+                            setRemountKey((k) => k + 1);
+                          }}
+                        >
+                          {ex.label}
+                        </button>
+                      ))}
+                    </div>
+                    <code className="file-path">{displayPath}</code>
+                  </div>
+
+                  <div className="controls">
+                    <button
+                      type="button"
+                      className={`reset-btn ${showSource ? 'active-toggle' : ''}`}
+                      onClick={() => setShowSource((s) => !s)}
+                    >
+                      {showSource ? '🙈 Hide Code' : '👁️ View Code'}
+                    </button>
+                    <button
+                      type="button"
+                      className="reset-btn"
+                      onClick={() => setRemountKey((k) => k + 1)}
+                      title="Remount component to re-run initial effects"
+                    >
+                      ↻ Remount
+                    </button>
+                  </div>
+                </div>
+
+                {showSource && (
+                  <div className="source-card">
+                    <div className="source-header">
+                      <span>📄 {displayPath}</span>
+                    </div>
+                    <pre className="source-code">
+                      <code>{rawSource}</code>
+                    </pre>
+                  </div>
+                )}
+
+                <section className="preview-card">
+                  <ExampleErrorBoundary resetKey={`${modulePath}-${remountKey}`}>
+                    <Suspense fallback={<div className="loading">Loading example...</div>}>
+                      {LazyExample ? (
+                        <LazyExample key={`${modulePath}-${remountKey}`} />
+                      ) : (
+                        <div className="error-box">
+                          Could not find <code>{displayPath}</code>
+                        </div>
+                      )}
+                    </Suspense>
+                  </ExampleErrorBoundary>
+                </section>
+              </div>
+            )}
+          </>
+        )}
       </main>
     </div>
   );
