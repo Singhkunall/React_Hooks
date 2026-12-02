@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useEffect](../useEffect/README.md) | [🏠 Home](../../README.md) | [📄 useRef Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useContext ➡️](../useContext/README.md)
+
+---
+
 # `useRef` — The Complete Beginner's Guide
 
 Welcome! If you've ever needed to grab a real DOM element (like focusing an `<input>` box) or store a value that **survives re-renders without triggering a new render**, `useRef` is the exact React hook you need.
@@ -425,3 +430,8 @@ A regular `let myVar = 0` inside your component resets back to `0` on **every** 
 - [React Official Docs: Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs) — Deep dive into when to use refs vs. state.
 - [React Official Docs: Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) — Guide to focusing inputs, scrolling, and measuring DOM nodes.
 - [Kent C. Dodds: Managing React State & Refs](https://kentcdodds.com/blog) — Community articles on React hooks mental models and avoiding stale closures.
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useEffect](../useEffect/README.md) | [🏠 Home](../../README.md) | [📄 useRef Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useContext ➡️](../useContext/README.md)

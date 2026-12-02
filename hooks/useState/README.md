@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+⬅️ Start | [🏠 Home](../../README.md) | [📄 useState Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useEffect ➡️](../useEffect/README.md)
+
+---
+
 # `useState` — Remembering Data in React Components
 
 > **TL;DR:** `useState` lets a React component remember information between renders (like a counter, form input, or toggle) and automatically updates the screen whenever that information changes.
@@ -499,3 +504,8 @@ When computing the initial state is **expensive** (for example, reading and pars
 - [React Official Docs: State: A Component's Memory](https://react.dev/learn/state-a-components-memory) — Deep dive into how React isolates and preserves state per component instance.
 - [React Official Docs: Updating Objects and Arrays in State](https://react.dev/learn/updating-objects-in-state) — Essential patterns for immutable updates.
 - [Overreacted (Dan Abramov): A Complete Guide to `useEffect` (State Snapshots)](https://overreacted.io/a-complete-guide-to-useeffect/) — Great mental model on why state values are snapshots per render.
+
+---
+
+<!-- HOOK_NAV -->
+⬅️ Start | [🏠 Home](../../README.md) | [📄 useState Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useEffect ➡️](../useEffect/README.md)

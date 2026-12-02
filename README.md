@@ -94,26 +94,19 @@ react-practice/
 
 ---
 
-## 🚀 How To Run Examples
+## 🚀 Interactive Playground (Run All 36 Examples!)
 
-Each hook folder has 3 example files. To run any of them:
+You don't need to copy-paste anything! `my-app/` is configured as an **Interactive React Hooks Playground** that loads all 36 examples (`12 hooks × 3 levels`) right in your browser:
 
-**Step 1:** Copy the code from an example file
-```bash
-# Example: open the useState basics example
-cat hooks/useState/example1-basics/App.jsx
-```
-
-**Step 2:** Paste it into `my-app/src/App.jsx`
-
-**Step 3:** Start the dev server
 ```bash
 cd my-app
 npm install    # only needed once
 npm run dev
 ```
 
-**Step 4:** Open `http://localhost:5173` in your browser 🎉
+Open `http://localhost:5173` in your browser, pick any hook from the sidebar, and switch between **1. Basics**, **2. Real World**, and **3. Advanced** — or hit **↻ Remount** to re-trigger initial effects! 🎉
+
+> 💡 **Need a quick comparison?** Check out the [⚡ Master Cheatsheet & Decision Flowchart](./CHEATSHEET.md) to compare hooks side-by-side (`useState` vs `useReducer`, `useMemo` vs `useCallback`, `useEffect` vs `useLayoutEffect`, etc.).
 
 ---
 

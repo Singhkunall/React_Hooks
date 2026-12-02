@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useCallback](../useCallback/README.md) | [🏠 Home](../../README.md) | [📄 useLayoutEffect Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useImperativeHandle ➡️](../useImperativeHandle/README.md)
+
+---
+
 # `useLayoutEffect` — Measuring & Adjusting Before the User Sees Anything
 
 Welcome! If you have ever used `useEffect` and noticed your UI **flicker** or **jump** for a split second right after rendering, `useLayoutEffect` is the exact tool React gives you to fix that.
@@ -479,3 +484,8 @@ React immediately runs a synchronous re-render and updates the DOM **before** th
 - [React Official Docs: Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects)
 - [Kent C. Dodds: `useEffect` vs `useLayoutEffect`](https://kentcdodds.com/blog/useeffect-vs-uselayouteffect)
 - [Overreacted (Dan Abramov): A Complete Guide to `useEffect`](https://overreacted.io/a-complete-guide-to-useeffect/)
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useCallback](../useCallback/README.md) | [🏠 Home](../../README.md) | [📄 useLayoutEffect Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useImperativeHandle ➡️](../useImperativeHandle/README.md)

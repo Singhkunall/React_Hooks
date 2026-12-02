@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useMemo](../useMemo/README.md) | [🏠 Home](../../README.md) | [📄 useCallback Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useLayoutEffect ➡️](../useLayoutEffect/README.md)
+
+---
+
 # `useCallback` — Remembering Functions Between Renders
 
 Welcome to the `useCallback` learning module! If you have ever wondered why React sometimes re-renders child components when nothing seemed to change, or why a `useEffect` keeps firing over and over again, `useCallback` is the hook that solves that puzzle.
@@ -504,3 +509,8 @@ Use the **functional updater form** of `setState`: `setCount((prev) => prev + 1)
 - [React Official Docs — `React.memo`](https://react.dev/reference/react/memo)
 - [Kent C. Dodds — When to `useMemo` and `useCallback`](https://kentcdodds.com/blog/usememo-and-usecallback)
 - [Josh W. Comeau — Understanding `useMemo` and `useCallback`](https://www.joshwcomeau.com/react/usememo-and-usecallback/)
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useMemo](../useMemo/README.md) | [🏠 Home](../../README.md) | [📄 useCallback Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useLayoutEffect ➡️](../useLayoutEffect/README.md)

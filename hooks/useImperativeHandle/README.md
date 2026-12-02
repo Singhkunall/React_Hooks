@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useLayoutEffect](../useLayoutEffect/README.md) | [🏠 Home](../../README.md) | [📄 useImperativeHandle Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useId ➡️](../useId/README.md)
+
+---
+
 # `useImperativeHandle` — The Complete Beginner's Guide
 
 Welcome! If you've ever wondered *"How can a parent component trigger an action inside a child component without exposing the child's entire DOM element?"*, you're in the right place.
@@ -511,3 +516,8 @@ Usually **no**! Visibility is best handled declaratively with props (e.g., `<Mod
 - [Official React Docs — Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs)
 - [Official React Docs — `forwardRef` (and React 19 `ref` as a prop)](https://react.dev/reference/react/forwardRef)
 - [Kent C. Dodds — When to use `useImperativeHandle`](https://epicreact.dev/)
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useLayoutEffect](../useLayoutEffect/README.md) | [🏠 Home](../../README.md) | [📄 useImperativeHandle Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useId ➡️](../useId/README.md)

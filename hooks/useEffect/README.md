@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useState](../useState/README.md) | [🏠 Home](../../README.md) | [📄 useEffect Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useRef ➡️](../useRef/README.md)
+
+---
+
 # 🪝 useEffect — The Complete Beginner's Guide
 
 > **Who is this for?** Anyone who has learned `useState` and wants to understand how React components can interact with the outside world — APIs, timers, the browser, subscriptions, and more.
@@ -894,3 +899,8 @@ Or, if you genuinely need the whole object, make sure the object reference is st
 ---
 
 *Happy learning! 🚀 Remember: `useEffect` is powerful, but the best effect is often no effect at all. Always ask yourself: "Can I compute this during render instead?"*
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useState](../useState/README.md) | [🏠 Home](../../README.md) | [📄 useEffect Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useRef ➡️](../useRef/README.md)

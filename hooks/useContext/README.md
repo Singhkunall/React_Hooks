@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useRef](../useRef/README.md) | [🏠 Home](../../README.md) | [📄 useContext Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useReducer ➡️](../useReducer/README.md)
+
+---
+
 # `useContext` — Share Data Across Your App Without Prop Drilling
 
 > **One-sentence summary:** `useContext` lets any component in your React tree read shared data directly—without passing props manually through every layer in between.
@@ -489,3 +494,8 @@ Because `{ count, setCount }` creates a **brand-new object reference** on every 
 - [React Official Docs: Passing Data Deeply with Context](https://react.dev/learn/passing-data-deeply-with-context)
 - [React Official Docs: Scaling Up with Reducer and Context](https://react.dev/learn/scaling-up-with-reducer-and-context)
 - [Kent C. Dodds: How to use React Context effectively](https://kentcdodds.com/blog/how-to-use-react-context-effectively)
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useRef](../useRef/README.md) | [🏠 Home](../../README.md) | [📄 useContext Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useReducer ➡️](../useReducer/README.md)

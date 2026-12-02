@@ -98,7 +98,7 @@ function SearchHistory({ history, onSelect }) { // Renders clickable pills for r
             }} // End of pill style object
           > {/* Open history pill */}
             🕐 {term} {/* Clock icon and previous search term */}
-          </button> {/* End of history pill */}
+          </button> // End of history pill
         ))} {/* End of history map */}
       </div> {/* End of pill row */}
     </div> // End of history section

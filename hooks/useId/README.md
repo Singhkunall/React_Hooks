@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useImperativeHandle](../useImperativeHandle/README.md) | [🏠 Home](../../README.md) | [📄 useId Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useTransition ➡️](../useTransition/README.md)
+
+---
+
 # 🪪 React `useId` Hook — Complete Beginner's Guide
 
 > **Who is this for?** Anyone who is new to React or just discovered the `useId` hook and wants a thorough, plain-English walkthrough from zero to confident.
@@ -1075,3 +1080,8 @@ function useFieldIds(prefix = '') {
 ---
 
 *This README was written as part of the React Hooks Learning Module series. See the `cheatsheet.md` for a quick reference card.*
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useImperativeHandle](../useImperativeHandle/README.md) | [🏠 Home](../../README.md) | [📄 useId Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useTransition ➡️](../useTransition/README.md)

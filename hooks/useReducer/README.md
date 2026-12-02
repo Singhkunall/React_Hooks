@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useContext](../useContext/README.md) | [🏠 Home](../../README.md) | [📄 useReducer Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useMemo ➡️](../useMemo/README.md)
+
+---
+
 # `useReducer` — The Complete Beginner's Guide
 
 Welcome! If you've already used `useState` to manage simple values like a toggle or a text input, `useReducer` is the natural next step when your component's state starts growing more complex.
@@ -541,3 +546,8 @@ When computing the initial state is expensive (like parsing a large `localStorag
 - [React Official Docs: Extracting State Logic into a Reducer](https://react.dev/learn/extracting-state-logic-into-a-reducer) — Step-by-step guide on migrating from `useState` to `useReducer`.
 - [React Official Docs: Scaling Up with Reducer and Context](https://react.dev/learn/scaling-up-with-reducer-and-context) — How to combine `useReducer` with `useContext` for app-wide state.
 - [Kent C. Dodds: Should I useState or useReducer?](https://kentcdodds.com/blog/should-i-usestate-or-usereducer) — Practical decision framework from a well-known React educator.
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useContext](../useContext/README.md) | [🏠 Home](../../README.md) | [📄 useReducer Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useMemo ➡️](../useMemo/README.md)

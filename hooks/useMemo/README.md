@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useReducer](../useReducer/README.md) | [🏠 Home](../../README.md) | [📄 useMemo Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useCallback ➡️](../useCallback/README.md)
+
+---
+
 # `useMemo` — Remembering Expensive Answers in React
 
 Welcome to the `useMemo` learning module! By the end of this guide, you will understand what `useMemo` does, why React needs it, when to reach for it (and when to skip it), and how to use it cleanly in real-world applications.
@@ -522,3 +527,8 @@ Because `Sidebar` itself is not wrapped in `React.memo(Sidebar)`. In React, a pa
 - [React Official Docs: You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect) — Explains why deriving state with `useMemo` (or plain variables) is better than `useEffect` + `useState`.
 - [Kent C. Dodds: When to `useMemo` and `useCallback`](https://kentcdodds.com/blog/usememo-and-usecallback) — A classic, practical guide to avoiding premature optimization.
 - [Josh W. Comeau: Understanding `useMemo` and `useCallback`](https://www.joshwcomeau.com/react/usememo-and-usecallback/) — Visual, beginner-friendly walkthrough of referential equality and memoization.
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useReducer](../useReducer/README.md) | [🏠 Home](../../README.md) | [📄 useMemo Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | [useCallback ➡️](../useCallback/README.md)

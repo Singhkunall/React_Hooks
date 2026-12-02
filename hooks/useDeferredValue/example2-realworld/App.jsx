@@ -154,7 +154,7 @@ function App() { // Main application component managing search and category stat
             }} // End of pill style object
           > {/* Open quick-filter pill */}
             {cat} {/* Display category name */}
-          </button> {/* End of quick-filter pill */}
+          </button> // End of quick-filter pill
         ))} {/* End of quick-filter buttons */}
       </div> {/* End of quick-filter row */}
 

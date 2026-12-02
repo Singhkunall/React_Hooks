@@ -1,3 +1,8 @@
+<!-- HOOK_NAV -->
+[⬅️ useTransition](../useTransition/README.md) | [🏠 Home](../../README.md) | [📄 useDeferredValue Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | End 🎉
+
+---
+
 # 🪝 useDeferredValue — Complete Beginner's Guide
 
 > **Level:** Beginner → Intermediate
@@ -1212,3 +1217,8 @@ Key Rules:
 ---
 
 *Last updated: 2026 · React 18+ · React 19 notes included*
+
+---
+
+<!-- HOOK_NAV -->
+[⬅️ useTransition](../useTransition/README.md) | [🏠 Home](../../README.md) | [📄 useDeferredValue Cheatsheet](./cheatsheet.md) | [⚡ Master Cheatsheet](../../CHEATSHEET.md) | End 🎉
