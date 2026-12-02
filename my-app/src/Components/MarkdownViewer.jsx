@@ -3,25 +3,28 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import mermaid from 'mermaid';
+import CodeBlock from './CodeBlock';
 
-// Initialize Mermaid once with clean beginner-friendly theme
-mermaid.initialize({
-  startOnLoad: false,
-  theme: 'default',
-  securityLevel: 'loose',
-  fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
-});
-
-function MermaidBlock({ chart }) {
+function MermaidBlock({ chart, isDark }) {
   const uniqueId = useId().replace(/:/g, '_');
   const [svg, setSvg] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: isDark ? 'dark' : 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
+    });
+
     async function renderChart() {
       try {
-        const { svg: renderedSvg } = await mermaid.render(`mermaid_${uniqueId}`, chart);
+        const { svg: renderedSvg } = await mermaid.render(
+          `mermaid_${uniqueId}_${isDark ? 'd' : 'l'}`,
+          chart
+        );
         if (!cancelled) {
           setSvg(renderedSvg);
           setError('');
@@ -36,7 +39,7 @@ function MermaidBlock({ chart }) {
     return () => {
       cancelled = true;
     };
-  }, [chart, uniqueId]);
+  }, [chart, uniqueId, isDark]);
 
   if (error) {
     return (
@@ -69,7 +72,7 @@ function cleanMarkdown(raw) {
     .trim();
 }
 
-export default function MarkdownViewer({ content, onNavigate }) {
+export default function MarkdownViewer({ content, onNavigate, isDark = false }) {
   const cleaned = cleanMarkdown(content);
 
   return (
@@ -84,7 +87,7 @@ export default function MarkdownViewer({ content, onNavigate }) {
             const text = String(children).replace(/\n$/, '');
 
             if (lang === 'mermaid') {
-              return <MermaidBlock chart={text} />;
+              return <MermaidBlock chart={text} isDark={isDark} />;
             }
 
             const isBlock = Boolean(className) || text.includes('\n');
@@ -96,19 +99,9 @@ export default function MarkdownViewer({ content, onNavigate }) {
               );
             }
 
-            return (
-              <div className="code-block-wrap">
-                {lang && <span className="code-lang">{lang}</span>}
-                <pre className="code-block">
-                  <code className={className} {...props}>
-                    {children}
-                  </code>
-                </pre>
-              </div>
-            );
+            return <CodeBlock code={text} language={lang || 'jsx'} />;
           },
           a({ href = '', children, ...props }) {
-            // Handle internal markdown navigation inside the web app
             const isInternalMd =
               href.endsWith('.md') ||
               href.includes('/README.md') ||

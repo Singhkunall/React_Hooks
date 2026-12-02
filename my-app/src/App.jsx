@@ -1,5 +1,6 @@
 import React, { Component, Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import MarkdownViewer from './components/MarkdownViewer';
+import MarkdownViewer from './Components/MarkdownViewer';
+import CodeBlock from './Components/CodeBlock';
 import './App.css';
 
 // Ordered list of hooks matching the recommended learning path
@@ -25,11 +26,12 @@ const EXAMPLES = [
 ];
 
 const STORAGE_KEY = 'react-hooks-learned-v1';
+const THEME_KEY = 'react-hooks-theme-v1';
 
 // Load all runnable example components lazily
 const exampleModules = import.meta.glob('../../hooks/*/example*/App.jsx');
 
-// Load raw source code of every example so users can read line-by-line comments in the app
+// Load raw source code of every example
 const exampleSources = import.meta.glob('../../hooks/*/example*/App.jsx', {
   query: '?raw',
   import: 'default',
@@ -55,7 +57,6 @@ const rootDocs = import.meta.glob('../../{README,CHEATSHEET}.md', {
   eager: true,
 });
 
-// ErrorBoundary so a runtime error in one example never crashes the app
 class ExampleErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -86,13 +87,20 @@ class ExampleErrorBoundary extends Component {
 }
 
 export default function App() {
-  // activePage can be 'overview', 'cheatsheet', or a hook name like 'useState'
   const [activePage, setActivePage] = useState('useState');
-  // activeTab for hook pages: 'guide' | 'cheatsheet' | 'playground'
   const [activeTab, setActiveTab] = useState('guide');
   const [selectedExample, setSelectedExample] = useState('example1-basics');
   const [showSource, setShowSource] = useState(false);
   const [remountKey, setRemountKey] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) || 'light';
+    } catch {
+      return 'light';
+    }
+  });
 
   const [learnedHooks, setLearnedHooks] = useState(() => {
     try {
@@ -107,15 +115,38 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(learnedHooks));
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage errors
     }
   }, [learnedHooks]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const isDark = theme === 'dark';
   const isHookPage = HOOK_ORDER.some((h) => h.name === activePage);
   const hookIndex = HOOK_ORDER.findIndex((h) => h.name === activePage);
   const activeHookMeta = hookIndex >= 0 ? HOOK_ORDER[hookIndex] : null;
   const prevHook = hookIndex > 0 ? HOOK_ORDER[hookIndex - 1].name : null;
-  const nextHook = hookIndex >= 0 && hookIndex < HOOK_ORDER.length - 1 ? HOOK_ORDER[hookIndex + 1].name : null;
+  const nextHook =
+    hookIndex >= 0 && hookIndex < HOOK_ORDER.length - 1
+      ? HOOK_ORDER[hookIndex + 1].name
+      : null;
+
+  const filteredHooks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return HOOK_ORDER;
+    return HOOK_ORDER.filter(
+      (h) =>
+        h.name.toLowerCase().includes(q) ||
+        h.summary.toLowerCase().includes(q) ||
+        h.level.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
 
   const modulePath = `../../hooks/${activePage}/${selectedExample}/App.jsx`;
   const displayPath = `hooks/${activePage}/${selectedExample}/App.jsx`;
@@ -130,7 +161,9 @@ export default function App() {
 
   const toggleLearned = (hookName) => {
     setLearnedHooks((prev) =>
-      prev.includes(hookName) ? prev.filter((h) => h !== hookName) : [...prev, hookName]
+      prev.includes(hookName)
+        ? prev.filter((h) => h !== hookName)
+        : [...prev, hookName]
     );
   };
 
@@ -141,7 +174,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Handle internal .md links inside MarkdownViewer
   const handleMarkdownNavigate = (href) => {
     if (href.includes('CHEATSHEET.md')) {
       setActivePage('cheatsheet');
@@ -151,7 +183,9 @@ export default function App() {
       setActiveTab('cheatsheet');
       return;
     }
-    const matchedHook = HOOK_ORDER.find((h) => href.includes(`/${h.name}/`) || href.includes(`${h.name}/README.md`));
+    const matchedHook = HOOK_ORDER.find(
+      (h) => href.includes(`/${h.name}/`) || href.includes(`${h.name}/README.md`)
+    );
     if (matchedHook) {
       selectHook(matchedHook.name, 'guide');
       return;
@@ -164,21 +198,32 @@ export default function App() {
   const progressPct = Math.round((learnedHooks.length / HOOK_ORDER.length) * 100);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-icon">⚛️</span>
-          <div>
-            <h1>React Hooks</h1>
-            <p>Learn &amp; Practice</p>
+          <div className="brand-left">
+            <div className="brand-logo">⚛️</div>
+            <div>
+              <h1>React Hooks</h1>
+              <p>Interactive Studio</p>
+            </div>
           </div>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle color theme"
+          >
+            {isDark ? '☀️' : '🌙'}
+          </button>
         </div>
 
         <div className="progress-card">
           <div className="progress-row">
-            <span>Progress</span>
+            <span>Mastery Progress</span>
             <strong>
-              {learnedHooks.length} / {HOOK_ORDER.length}
+              {learnedHooks.length} / {HOOK_ORDER.length} ({progressPct}%)
             </strong>
           </div>
           <div className="progress-track">
@@ -205,9 +250,21 @@ export default function App() {
           </button>
         </div>
 
-        <div className="sidebar-label">HOOKS IN ORDER</div>
+        <div className="search-wrap">
+          <input
+            type="search"
+            className="search-input"
+            placeholder="🔍 Search hooks..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search hooks"
+          />
+        </div>
+
+        <div className="sidebar-label">HOOKS CURRICULUM</div>
         <nav className="hook-list" aria-label="React Hooks">
-          {HOOK_ORDER.map((hook, index) => {
+          {filteredHooks.map((hook) => {
+            const globalIndex = HOOK_ORDER.findIndex((h) => h.name === hook.name);
             const isLearned = learnedHooks.includes(hook.name);
             const isActive = activePage === hook.name;
             return (
@@ -220,7 +277,7 @@ export default function App() {
                   className="hook-select-btn"
                   onClick={() => selectHook(hook.name)}
                 >
-                  <span className="hook-num">{index + 1}</span>
+                  <span className="hook-num">{globalIndex + 1}</span>
                   <span className="hook-info">
                     <strong>{hook.name}</strong>
                     <small>{hook.summary}</small>
@@ -238,6 +295,9 @@ export default function App() {
               </div>
             );
           })}
+          {filteredHooks.length === 0 && (
+            <div className="empty-search">No hooks match &ldquo;{searchQuery}&rdquo;</div>
+          )}
         </nav>
       </aside>
 
@@ -247,6 +307,7 @@ export default function App() {
             <MarkdownViewer
               content={rootDocs['../../README.md'] || '# React Hooks'}
               onNavigate={handleMarkdownNavigate}
+              isDark={isDark}
             />
           </div>
         )}
@@ -256,6 +317,7 @@ export default function App() {
             <MarkdownViewer
               content={rootDocs['../../CHEATSHEET.md'] || '# Master Cheatsheet'}
               onNavigate={handleMarkdownNavigate}
+              isDark={isDark}
             />
           </div>
         )}
@@ -266,7 +328,9 @@ export default function App() {
               <div className="header-left">
                 <div className="title-row">
                   <h2>{activePage}</h2>
-                  <span className="badge">{activeHookMeta.level}</span>
+                  <span className={`badge badge-${activeHookMeta.level.toLowerCase()}`}>
+                    {activeHookMeta.level}
+                  </span>
                 </div>
                 <p className="hook-subtitle">{activeHookMeta.summary}</p>
               </div>
@@ -317,20 +381,33 @@ export default function App() {
                 <MarkdownViewer
                   content={hookReadmes[`../../hooks/${activePage}/README.md`] || ''}
                   onNavigate={handleMarkdownNavigate}
+                  isDark={isDark}
                 />
                 <div className="footer-nav">
                   {prevHook ? (
-                    <button type="button" className="nav-btn" onClick={() => selectHook(prevHook, 'guide')}>
+                    <button
+                      type="button"
+                      className="nav-btn"
+                      onClick={() => selectHook(prevHook, 'guide')}
+                    >
                       ⬅️ {prevHook}
                     </button>
                   ) : (
                     <span />
                   )}
-                  <button type="button" className="nav-btn primary" onClick={() => setActiveTab('playground')}>
+                  <button
+                    type="button"
+                    className="nav-btn primary"
+                    onClick={() => setActiveTab('playground')}
+                  >
                     🎮 Try {activePage} in Live Playground
                   </button>
                   {nextHook ? (
-                    <button type="button" className="nav-btn" onClick={() => selectHook(nextHook, 'guide')}>
+                    <button
+                      type="button"
+                      className="nav-btn"
+                      onClick={() => selectHook(nextHook, 'guide')}
+                    >
                       {nextHook} ➡️
                     </button>
                   ) : (
@@ -345,6 +422,7 @@ export default function App() {
                 <MarkdownViewer
                   content={hookCheatsheets[`../../hooks/${activePage}/cheatsheet.md`] || ''}
                   onNavigate={handleMarkdownNavigate}
+                  isDark={isDark}
                 />
               </div>
             )}
@@ -393,14 +471,7 @@ export default function App() {
                 </div>
 
                 {showSource && (
-                  <div className="source-card">
-                    <div className="source-header">
-                      <span>📄 {displayPath}</span>
-                    </div>
-                    <pre className="source-code">
-                      <code>{rawSource}</code>
-                    </pre>
-                  </div>
+                  <CodeBlock code={rawSource} language="jsx" title={displayPath} />
                 )}
 
                 <section className="preview-card">
